@@ -73,8 +73,10 @@ export default function Items() {
 
   return (
     <>
-      <h1>Товары</h1>
-      <button type="button" onClick={() => setAdding(true)} disabled={!online || adding}>Добавить товар</button>
+      <div className="catalog-heading">
+        <h1>Товары</h1>
+        <button type="button" onClick={() => setAdding(true)} disabled={!online || adding}>Добавить товар</button>
+      </div>
       {adding && (
         <ItemEditor
           onCancel={() => setAdding(false)}

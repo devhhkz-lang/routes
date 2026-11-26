@@ -21,10 +21,10 @@ export default function NavBar() {
   return (
     <>
       <header className="site-header">
-        <NavLink to="/" className="brand" onClick={close}>MyApp</NavLink>
+        <NavLink to="/" className="brand" onClick={close}>AFTER<span>GLOW</span></NavLink>
 
         <span className={`net-badge ${online ? "is-online" : "is-offline"}`} role="status">
-          ● {online ? "Online" : "Offline"}
+          ● {online ? "В сети" : "Офлайн"}
         </span>
 
         <button
@@ -44,24 +44,24 @@ export default function NavBar() {
           aria-label="Главная навигация"
           onClick={close}
         >
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/items">Products</NavLink>
-          <NavLink to="/dashboard">Dashboard</NavLink>
-          <NavLink to="/about">About</NavLink>
+          <NavLink to="/" end>Главная</NavLink>
+          <NavLink to="/items">Каталог</NavLink>
+          <NavLink to="/dashboard">Статистика</NavLink>
+          <NavLink to="/about">О проекте</NavLink>
 
           {loading ? (
             <span role="status" className="nav-status">Проверяем сессию...</span>
           ) : user ? (
             <>
-              <NavLink to="/profile">Profile</NavLink>
+              <NavLink to="/profile">Профиль</NavLink>
               <button disabled={pending} onClick={() => execute(logout)}>
-                {pending ? "Выходим..." : "Logout"}
+                {pending ? "Выходим..." : "Выйти"}
               </button>
             </>
           ) : (
             <>
-              <NavLink to="/login">Login</NavLink>
-              <NavLink to="/signup">Signup</NavLink>
+              <NavLink to="/login">Войти</NavLink>
+              <NavLink to="/signup">Регистрация</NavLink>
             </>
           )}
         </nav>
