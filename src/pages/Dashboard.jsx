@@ -1,3 +1,4 @@
+import { useSelector } from "react-redux";
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useItems } from "../hooks/useItems";
@@ -5,12 +6,7 @@ import { useOnline } from "../hooks/useOnline";
 import Status from "../components/Status";
 import CachedBanner from "../components/CachedBanner";
 
-// Считает, сколько товаров в каждой группе
-function countBy(items, key) {
-  const result = {};
-  items.forEach((i) => (result[i[key]] = (result[i[key]] || 0) + 1));
-  return result;
-}
+import { selectDashboardStats } from "../store/catalogSelectors";
 
 // Блок разбивки: каждая строка — ссылка на каталог с фильтром
 function Breakdown({ title, counts, param }) {
@@ -28,19 +24,16 @@ function Breakdown({ title, counts, param }) {
 
 export default function Dashboard() {
   const [minRating, setMinRating] = useState(0); // интерактивный фильтр
-  const { data, error, loading, fromCache } = useItems();
+  const { data, error, loading, fromCache, refetch } = useItems();
   const online = useOnline();
   const location = useLocation();
+
+  const stats = useSelector((state) => selectDashboardStats(state, minRating));
 
   // Нет сети, данных нет вообще (ни свежих, ни из кэша): страница /offline
   if (error && !data && !online) {
     return <Navigate to="/offline" replace state={{ from: location.pathname }} />;
   }
-
-  const items = (data || []).filter((i) => i.rating >= minRating);
-  const total = items.length;
-  const avg = (key) => (total ? (items.reduce((s, i) => s + i[key], 0) / total).toFixed(2) : 0);
-  const best = [...items].sort((a, b) => b.rating - a.rating)[0];
 
   return (
     <>
@@ -59,23 +52,24 @@ export default function Dashboard() {
       </select>
 
       <Status loading={loading} error={error} />
+      {error && <button onClick={refetch}>Повторить загрузку</button>}
 
-      {data && (
+      {(data || stats.total > 0) && (
         <>
           <div className="stats">
-            <div>Товаров: <b>{total}</b></div>
-            <div>Средняя цена: <b>${avg("price")}</b></div>
-            <div>Средний рейтинг: <b>{avg("rating")}</b></div>
-            <div>Всего на складе: <b>{items.reduce((s, i) => s + i.stock, 0)}</b></div>
+            <div>Товаров: <b>{stats.total}</b></div>
+            <div>Средняя цена: <b>${stats.averagePrice}</b></div>
+            <div>Средний рейтинг: <b>{stats.averageRating}</b></div>
+            <div>Всего на складе: <b>{stats.stock}</b></div>
           </div>
 
           <div className="breakdowns">
-            <Breakdown title="По категориям" counts={countBy(items, "category")} param="category" />
-            <Breakdown title="По наличию" counts={countBy(items, "availabilityStatus")} param="stock" />
+            <Breakdown title="По категориям" counts={stats.byCategory} param="category" />
+            <Breakdown title="По наличию" counts={stats.byAvailability} param="stock" />
           </div>
 
-          {best && (
-            <p>Лучший товар: <Link to={`/items/${best.id}`}>{best.title}</Link> ({best.rating})</p>
+          {stats.best && (
+            <p>Лучший товар: <Link to={`/items/${stats.best.id}`}>{stats.best.title}</Link> ({stats.best.rating})</p>
           )}
           <Link to="/items">Все товары</Link>
         </>

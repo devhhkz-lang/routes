@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 async function checkConnection() {
   try {
-    // manifest не лежит в precache, значит запрос реально идёт в сеть
     const res = await fetch(`/manifest.webmanifest?t=${Date.now()}`, {
       cache: "no-store",
     });

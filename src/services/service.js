@@ -6,7 +6,7 @@ async function requestWithMeta(path = "", options = {}) {
   try {
     response = await fetch(`${API}${path}`, options);
   } catch (e) {
-    if (e.name === "AbortError") throw e; // отмена React Query, не ошибка сети
+    if (e.name === "AbortError") throw e;
     throw new Error("Нет соединения с сервером");
   }
   if (!response.ok) {

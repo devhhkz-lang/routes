@@ -1,60 +1,90 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getItems, getItem, createItem, updateItem, deleteItem } from "../services/service";
+import { useEffect, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCatalog, selectCatalog } from "../store/catalogSlice";
+import { fetchItemDetails, selectItemDetails } from "../store/itemDetailsSlice";
+import { mutateItem, selectItemChange, selectItemMutation } from "../store/itemMutationSlice";
 
-export const itemKeys = {
-  all: ["products"],
-  list: ["products", "list"],
-  detail: (id) => ["products", "detail", String(id)],
-};
+import { isLocalItem } from "../services/itemChanges";
 
-// Общие настройки для публичных GET-запросов, чтобы работал офлайн-кэш SW
-const offlineOptions = {
-  networkMode: "offlineFirst", // не ставить запрос на паузу без сети
-  retry: 1,                    // быстрый переход к /offline, если кэша нет
-  refetchOnReconnect: true,    // когда сеть вернулась, берём свежие данные
-};
+export function useItems() {
+  const dispatch = useDispatch();
+  const { data, fromCache, status, error } = useSelector(selectCatalog);
 
-function result(query) {
+  useEffect(() => {
+    const refreshOnReconnect = () => dispatch(fetchCatalog({ reconnect: true }));
+    const refreshOnFocus = () => {
+      if (document.visibilityState === "visible") dispatch(fetchCatalog());
+    };
+
+    dispatch(fetchCatalog());
+    window.addEventListener("online", refreshOnReconnect);
+    document.addEventListener("visibilitychange", refreshOnFocus);
+    return () => {
+      window.removeEventListener("online", refreshOnReconnect);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
+    };
+  }, [dispatch]);
+
   return {
-    data: query.data?.data,
-    fromCache: Boolean(query.data?.fromCache),
-    error: query.error?.message || "",
-    loading: query.isPending,
-    refreshing: query.isFetching,
-    refetch: query.refetch,
+    data,
+    fromCache,
+    error,
+    loading: !data && (status === "idle" || status === "pending"),
+    refreshing: status === "pending",
+    refetch: () => dispatch(fetchCatalog({ force: true })),
   };
 }
 
-export function useItems() {
-  return result(
-    useQuery({
-      queryKey: itemKeys.list,
-      queryFn: ({ signal }) => getItems(signal),
-      ...offlineOptions,
-    })
-  );
-}
-
 export function useItem(id) {
-  return result(
-    useQuery({
-      queryKey: itemKeys.detail(id),
-      queryFn: ({ signal }) => getItem(id, signal),
-      ...offlineOptions,
-    })
-  );
+  const dispatch = useDispatch();
+  const entry = useSelector((state) => selectItemDetails(state, id));
+  const change = useSelector((state) => selectItemChange(state, id));
+  const local = isLocalItem(id);
+  const deleted = Boolean(change?.isDeleted);
+  const { data: original, fromCache = false, status = "idle", error = "" } = entry ?? {};
+  const data = useMemo(() => {
+    if (deleted) return undefined;
+    if (local) return change;
+    return original && change ? { ...original, ...change, id: original.id } : original;
+  }, [change, deleted, local, original]);
+
+  useEffect(() => {
+    if (local || deleted) return;
+    const refreshOnReconnect = () => dispatch(fetchItemDetails({ id, reconnect: true }));
+    const refreshOnFocus = () => {
+      if (document.visibilityState === "visible") dispatch(fetchItemDetails({ id }));
+    };
+
+    dispatch(fetchItemDetails({ id }));
+    window.addEventListener("online", refreshOnReconnect);
+    document.addEventListener("visibilitychange", refreshOnFocus);
+    return () => {
+      window.removeEventListener("online", refreshOnReconnect);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
+    };
+  }, [deleted, dispatch, id, local]);
+
+  return {
+    data,
+    fromCache,
+    error: local && !data && !deleted ? "Товар не найден" : (deleted ? "" : error),
+    deleted,
+    loading: !local && !deleted && !data && (status === "idle" || status === "pending"),
+    refreshing: status === "pending",
+    refetch: local || deleted ? undefined : () => dispatch(fetchItemDetails({ id, force: true })),
+  };
 }
 
-// Любая операция изменения проходит здесь и инвалидирует общий кеш товаров.
 export function useItemMutation() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ type, id, data }) => {
-      if (type === "create") return createItem(data);
-      if (type === "update") return updateItem(id, data);
-      if (type === "delete") return deleteItem(id);
-      throw new Error("Неизвестная операция");
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: itemKeys.all }),
-  });
+  const dispatch = useDispatch();
+  const { status, error } = useSelector(selectItemMutation);
+
+  return {
+    error,
+    isPending: status === "pending",
+    isSuccess: status === "succeeded",
+    isError: status === "failed",
+    mutate: (operation) => { void dispatch(mutateItem(operation)); },
+    mutateAsync: (operation) => dispatch(mutateItem(operation)).unwrap(),
+  };
 }

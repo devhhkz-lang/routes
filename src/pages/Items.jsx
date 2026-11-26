@@ -1,11 +1,14 @@
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useItems } from "../hooks/useItems";
 import { useOnline } from "../hooks/useOnline";
 import Card from "../components/Card";
 import Status from "../components/Status";
 import CachedBanner from "../components/CachedBanner";
 
-const PER_PAGE = 12;
+import ItemEditor from "../components/ItemEditor";
+import { selectCatalogPage } from "../store/catalogSelectors";
 
 function Select({ value, onChange, options, label }) {
   return (
@@ -18,16 +21,35 @@ function Select({ value, onChange, options, label }) {
 
 export default function Items() {
   const [params, setParams] = useSearchParams();
-  const { data, error, loading, fromCache } = useItems();
+  const { data, error, loading, fromCache, refetch } = useItems();
   const online = useOnline();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
 
   // Значения берём из URL
   const q = params.get("q") || "";
+  const [draft, setDraft] = useState({ source: q, value: q });
+  if (draft.source !== q) setDraft({ source: q, value: q });
+  const search = draft.source === q ? draft.value : q;
   const category = params.get("category") || "";
   const stock = params.get("stock") || "";
   const sort = params.get("sort") || "";
-  const requestedPage = Number(params.get("page"));
+  const { total, visible, page, pages, categories, stockOptions } = useSelector(
+    (state) => selectCatalogPage(state, location.search)
+  );
+
+  useEffect(() => {
+    if (search === q) return;
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (search) next.set("q", search);
+      else next.delete("q");
+      next.delete("page");
+      setParams(next);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search, q, params, setParams]);
 
   // Нет сети и данных нет вообще (ни свежих, ни из кэша): страница /offline
   if (error && !data && !online) {
@@ -49,38 +71,24 @@ export default function Items() {
     setParams(next);
   }
 
-  const all = data || [];
-
-  // Поиск + фильтры
-  const items = all.filter(
-    (i) =>
-      i.title.toLowerCase().includes(q.toLowerCase()) &&
-      (!category || i.category === category) &&
-      (!stock || i.availabilityStatus === stock)
-  );
-
-  // Сортировка, например "price-asc"
-  if (sort) {
-    const [key, dir] = sort.split("-");
-    items.sort((a, b) => (dir === "asc" ? a[key] - b[key] : b[key] - a[key]));
-  }
-
-  // Пагинация
-  const pages = Math.ceil(items.length / PER_PAGE);
-  const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, pages || 1)) : 1;
-  const visible = items.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-
   return (
     <>
       <h1>Товары</h1>
+      <button type="button" onClick={() => setAdding(true)} disabled={!online || adding}>Добавить товар</button>
+      {adding && (
+        <ItemEditor
+          onCancel={() => setAdding(false)}
+          onDone={(item) => navigate(`/items/${item.id}`)}
+        />
+      )}
       <CachedBanner show={fromCache} />
 
       <div className="filters">
-        <input placeholder="Поиск..." value={q} onChange={(e) => update("q", e.target.value)} />
+        <input placeholder="Поиск..." value={search} onChange={(e) => setDraft({ source: q, value: e.target.value })} />
         <Select label="Все категории" value={category} onChange={(v) => update("category", v)}
-          options={[...new Set(all.map((i) => i.category))]} />
+          options={categories} />
         <Select label="Любое наличие" value={stock} onChange={(v) => update("stock", v)}
-          options={[...new Set(all.map((i) => i.availabilityStatus))]} />
+          options={stockOptions} />
         <select value={sort} onChange={(e) => update("sort", e.target.value)}>
           <option value="">Без сортировки</option>
           <option value="price-asc">Цена ↑</option>
@@ -90,7 +98,8 @@ export default function Items() {
       </div>
 
       <Status loading={loading} error={error} />
-      {!loading && !error && items.length === 0 && <p className="msg">Ничего не найдено</p>}
+      {error && <button onClick={refetch}>Повторить загрузку</button>}
+      {!loading && !error && total === 0 && <p className="msg">Ничего не найдено</p>}
 
       <div className="grid">
         {visible.map((item) => <Card key={item.id} item={item} />)}
