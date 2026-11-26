@@ -21,7 +21,7 @@ export default function NavBar() {
   return (
     <>
       <header className="site-header">
-        <NavLink to="/" className="brand" onClick={close}>AFTER<span>GLOW</span></NavLink>
+        <NavLink to="/" className="brand" onClick={close}>ГТА <span>6</span></NavLink>
 
         <span className={`net-badge ${online ? "is-online" : "is-offline"}`} role="status">
           ● {online ? "В сети" : "Офлайн"}

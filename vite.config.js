@@ -15,8 +15,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}'],
       },
       manifest: {
-        name: 'Afterglow',
-        short_name: 'Afterglow',
+        name: 'ГТА 6',
+        short_name: 'ГТА 6',
         start_url: '/',
         scope: '/',
         display: 'standalone',

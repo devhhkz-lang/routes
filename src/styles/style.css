@@ -18,6 +18,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
+  isolation: isolate;
   margin: 0;
   color: var(--ink);
   background: radial-gradient(ellipse at 85% 0, #301a38, transparent 62%), var(--bg);
@@ -131,7 +132,7 @@ button[type="submit"]:hover:not(:disabled), .login button:not(.secondary):hover:
   position: absolute;
   z-index: -2;
   inset: -18px;
-  background-image: url("/images/afterglow-boulevard.webp");
+  background-image: url("/images/vice-city-neon.webp");
   background-position: 58% 54%;
   background-size: cover;
   transform: translate3d(var(--scene-x, 0), var(--scene-y, 0), 0);
@@ -219,20 +220,22 @@ button[type="submit"]:hover:not(:disabled), .login button:not(.secondary):hover:
   min-width: 0;
   gap: 6px;
   padding: clamp(11px, 1.6vw, 19px);
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: linear-gradient(160deg, #2b2036, #1e182a);
+  border-radius: 22px;
+  border: 1px solid #fce2f654;
+  background: linear-gradient(155deg, #58466666, #1912249c);
+  backdrop-filter: blur(7px) saturate(120%);
+  box-shadow: inset 0 1px 0 #fff3ff43, inset 0 -1px 0 #d8acff16, 0 10px 25px #0b081643;
   color: var(--ink);
   text-decoration: none;
   transition: translate .2s, border-color .2s, box-shadow .2s;
 }
-.card:hover { color: var(--ink); border-color: var(--accent); translate: 0 -3px; box-shadow: 0 12px 28px #0b08167a; }
+.card:hover { color: var(--ink); border-color: #ffe3f6a0; translate: 0 -3px; box-shadow: inset 0 1px 0 #fff5ff59, 0 12px 28px #0b08167a; }
 .card img, .details > img {
   width: 100%;
   aspect-ratio: 1.16;
   object-fit: contain;
   border-radius: 9px;
-  background: radial-gradient(ellipse at center, #ddbdcd, #9b819e);
+  background: radial-gradient(ellipse at center, #e8cfde9c, #af92b553);
 }
 .card h3 { margin-top: 5px; font-size: clamp(.95rem, 1.6vw, 1.16rem); }
 .card p { margin: 0; color: var(--muted); font-size: .83rem; overflow-wrap: anywhere; }
@@ -300,7 +303,7 @@ button[type="submit"]:hover:not(:disabled), .login button:not(.secondary):hover:
   .container { padding-top: 28px; }
   .site-header { padding-block: 9px; }
   .hero { align-items: end; min-height: clamp(540px, 83svh, 700px); }
-  .hero-art { background-position: 67% 54%; }
+  .hero-art { background-position: 65% 54%; }
   .hero::after { background: linear-gradient(0deg, #17101f 0%, #191020ec 25%, #1a11288c 50%, #24122508 86%); }
   .hero-inner { padding-block: 88px 46px; }
   .hero h1 { font-size: clamp(4.4rem, 17vw, 7rem); }
@@ -321,4 +324,74 @@ button[type="submit"]:hover:not(:disabled), .login button:not(.secondary):hover:
   .hero-art { transform: none; transition: none; }
   .card, button, .action { transition: none; }
   .card:hover, button:active:not(:disabled), .action:active { translate: none; }
+}
+
+body:has(.catalog-heading, .dash-filter, .details)::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(180deg, #160f22a6 0%, #160f2280 48%, #160f22db 100%),
+    url("/images/vice-city-skyline.webp") 57% center / cover;
+}
+.category-map { min-width: 0; }
+.category-map-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  scrollbar-color: var(--line) transparent;
+}
+.category-map-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 50px;
+  padding: 6px 9px 8px;
+  border: 1px solid #fce2f637;
+  border-radius: 9px;
+  background: #1b142987;
+  color: var(--ink);
+  text-decoration: none;
+}
+.category-map-list a:hover { border-color: var(--bar-color); background: #fce2f61b; }
+.category-map-list a:focus-visible { outline-offset: 1px; }
+.category-map-list a span:first-child { overflow-wrap: anywhere; }
+.category-map-list strong { color: var(--bar-color); font-variant-numeric: tabular-nums; }
+.category-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 99px;
+  background: #fce2f626;
+}
+.category-bar::before {
+  display: block;
+  width: var(--bar-fill);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar-color);
+  content: "";
+}
+@keyframes catalog-arrival {
+  from { opacity: .45; translate: 0 8px; }
+}
+@keyframes catalog-arrival-touch {
+  from { opacity: .55; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-arrival { animation: catalog-arrival .3s ease-out both; }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .catalog-arrival { animation: catalog-arrival-touch .22s ease-out both; }
+}
+@media (max-width: 800px) {
+  .category-map-list { grid-template-columns: 1fr; }
 }

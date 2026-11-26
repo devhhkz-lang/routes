@@ -72,7 +72,7 @@ export default function Items() {
   }
 
   return (
-    <>
+    <div className={location.state?.fromHero ? "catalog-arrival" : undefined}>
       <div className="catalog-heading">
         <h1>Товары</h1>
         <button type="button" onClick={() => setAdding(true)} disabled={!online || adding}>Добавить товар</button>
@@ -114,6 +114,6 @@ export default function Items() {
           <button disabled={page >= pages} onClick={() => update("page", page + 1)}>Вперёд</button>
         </div>
       )}
-    </>
+    </div>
   );
 }

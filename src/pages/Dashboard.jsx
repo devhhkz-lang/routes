@@ -5,6 +5,7 @@ import { useItems } from "../hooks/useItems";
 import { useOnline } from "../hooks/useOnline";
 import Status from "../components/Status";
 import CachedBanner from "../components/CachedBanner";
+import CategoryMap from "../components/CategoryMap";
 
 import { selectDashboardStats } from "../store/catalogSelectors";
 
@@ -41,6 +42,7 @@ export default function Dashboard() {
       <CachedBanner show={fromCache} />
 
       <select
+        aria-label="Минимальный рейтинг"
         className="dash-filter"
         value={minRating}
         onChange={(e) => setMinRating(Number(e.target.value))}
@@ -64,7 +66,7 @@ export default function Dashboard() {
           </div>
 
           <div className="breakdowns">
-            <Breakdown title="По категориям" counts={stats.byCategory} param="category" />
+            <CategoryMap counts={stats.byCategory} />
             <Breakdown title="По наличию" counts={stats.byAvailability} param="stock" />
           </div>
 

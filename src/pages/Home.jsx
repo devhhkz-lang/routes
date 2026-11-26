@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 function moveScene(event) {
   if (event.pointerType !== "mouse") return;
@@ -16,18 +17,41 @@ function resetScene(event) {
 }
 
 export default function Home() {
+  const artRef = useRef(null);
+  const transition = useRef(null);
+  const navigate = useNavigate();
+
+  async function openCatalog(event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const art = artRef.current;
+    if (!art?.animate) return;
+    event.preventDefault();
+    if (transition.current) return;
+
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const frames = touch
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ scale: 1, opacity: 1 }, { scale: 1.15, opacity: 0.25 }];
+    const animation = art.animate(frames, { duration: touch ? 180 : 360, easing: "ease-in-out", fill: "forwards" });
+    transition.current = animation;
+    await animation.finished.catch(() => {});
+    transition.current = null;
+    if (art.isConnected) navigate("/items", { state: { fromHero: true } });
+  }
   return (
     <div className="home">
       <section className="hero" onPointerMove={moveScene} onPointerLeave={resetScene}>
-        <div className="hero-art" aria-hidden="true" />
+        <div ref={artRef} className="hero-art" aria-hidden="true" />
         <div className="hero-inner">
           <p className="eyebrow">Каталог и аналитика</p>
-          <h1>AFTER<span>GLOW</span></h1>
+          <h1>ГТА <span>6</span></h1>
           <p className="hero-description">
             Найди нужное в каталоге. Сравни цены, рейтинги и наличие в одном месте.
           </p>
           <div className="hero-actions">
-            <Link className="action primary" to="/items">Открыть каталог <span aria-hidden="true">↗</span></Link>
+            <Link className="action primary" to="/items" onClick={openCatalog}>Открыть каталог <span aria-hidden="true">↗</span></Link>
             <Link className="action" to="/dashboard">Статистика</Link>
           </div>
         </div>

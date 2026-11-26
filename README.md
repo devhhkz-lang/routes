@@ -86,3 +86,7 @@ npm run build
 - https://firebase.google.com/docs/auth/web/google-signin
 - https://firebase.google.com/docs/auth/web/auth-state-persistence
 - https://vite.dev/guide/env-and-mode
+
+## Изображения
+
+Фоны «Vice City 22» и «Vice City 27» взяты из [официальной галереи GTA VI](https://www.rockstargames.com/VI/media/screenshots). Изображения принадлежат Rockstar Games.
