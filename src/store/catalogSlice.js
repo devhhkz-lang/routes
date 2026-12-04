@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getItems } from "../services/service.js";
 
+// Дашборд переиспользует полный список из памяти Redux до пяти минут. После перезагрузки страницы память сбрасывается.
 const STALE_TIME = 5 * 60 * 1000;
 
 export const selectCatalog = (state) => state.catalog;
@@ -20,6 +21,7 @@ export const fetchCatalog = createAsyncThunk(
   {
     condition: (options, { getState }) => {
       const { status, loadedAt, fromCache } = selectCatalog(getState());
+      // Принудительное обновление обходит проверку свежести; при восстановлении сети обновляем ответ из офлайн-кеша.
       if (options?.force) return true;
       return status !== "pending" &&
         (Date.now() - loadedAt >= STALE_TIME || (options?.reconnect === true && fromCache));

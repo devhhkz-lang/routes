@@ -25,6 +25,7 @@ export default function Items() {
   const online = useOnline();
   const location = useLocation();
   const navigate = useNavigate();
+  // Передаём параметры URL в хук. Он возвращает данные страницы и признак ответа из кеша.
   const { data, error, loading, fromCache, refetch } = useCatalogPage(location.search);
   const [adding, setAdding] = useState(false);
 
@@ -79,6 +80,7 @@ export default function Items() {
           onDone={(item) => navigate(`/items/${item.id}`)}
         />
       )}
+      {/* Если Service Worker вернул копию, баннер предупредит, что цены и остатки могли измениться. */}
       <CachedBanner show={fromCache} />
 
       <div className="filters">
@@ -104,6 +106,7 @@ export default function Items() {
       {!loading && !error && total === 0 && <p className="msg">Ничего не найдено</p>}
 
       <div className="grid">
+        {/* Один элемент visible даёт одну карточку. По ключу id React узнаёт товар после фильтрации. */}
         {visible.map((item) => <Card key={item.id} item={item} />)}
       </div>
 

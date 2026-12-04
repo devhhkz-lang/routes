@@ -3,6 +3,7 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 const CHECK_EVERY = 60 * 1000;
 
 export default function UpdatePrompt() {
+  // useRegisterSW регистрирует Service Worker. needRefresh сообщает, когда новая версия готова к активации.
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,

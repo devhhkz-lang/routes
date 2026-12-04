@@ -12,6 +12,7 @@ export default defineConfig({
       configurePreviewServer(server) { server.middlewares.use('/api/catalog', catalog) },
     },
     VitePWA({
+      // injectManifest собирает наш src/sw.js и вставляет в него список ресурсов из globPatterns.
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
