@@ -53,6 +53,7 @@ export default function NavBar() {
             <span role="status" className="nav-status">Проверяем сессию...</span>
           ) : user ? (
             <>
+              <NavLink to="/orders">Корзина</NavLink>
               <NavLink to="/profile">Профиль</NavLink>
               <button disabled={pending} onClick={() => execute(logout)}>
                 {pending ? "Выходим..." : "Выйти"}

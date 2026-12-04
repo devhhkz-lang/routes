@@ -70,6 +70,9 @@ function ItemDetailsContent({ id }) {
               {item.shippingInformation != null && <li>Доставка: {item.shippingInformation}</li>}
             </ul>
             <div className="links">
+              <button className="primary" onClick={() => navigate("/orders?" + new URLSearchParams({
+                product: String(item.id), add: crypto.randomUUID()
+              }))}>В корзину</button>
               <button disabled={!canChange || isPending || editing || confirming} onClick={() => setEditing(true)}>
                 Редактировать
               </button>

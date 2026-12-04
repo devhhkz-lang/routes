@@ -31,7 +31,7 @@ export function authErrorMessage(error) {
   const messages = {
     "auth/invalid-credential": "Неверный email или пароль.",
     "auth/email-already-in-use": "Этот email уже зарегистрирован.",
-    "auth/weak-password": "Пароль должен содержать минимум 6 символов.",
+    "auth/weak-password": "Пароль должен содержать минимум 8 символов, цифру и спецсимвол.",
     "auth/invalid-email": "Введите корректный email.",
     "auth/popup-closed-by-user": "Окно входа закрыто. Попробуйте снова.",
     "auth/popup-blocked": "Разрешите всплывающие окна для входа через Google.",

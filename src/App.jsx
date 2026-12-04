@@ -11,6 +11,7 @@ const ItemDetails = lazy(() => import("./pages/ItemDetails"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
+const Orders = lazy(() => import("./pages/Orders"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Offline = lazy(() => import("./pages/Offline"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -28,7 +29,7 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
-        <Route element={<ProtectedRoute />}><Route path="profile" element={<Profile />} /></Route>
+        <Route element={<ProtectedRoute />}><Route path="orders" element={<Orders />} /><Route path="profile" element={<Profile />} /></Route>
         <Route path="offline" element={<Offline />} />
         <Route path="*" element={<NotFound />} />
       </Route>

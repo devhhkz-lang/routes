@@ -25,8 +25,9 @@ export default function AuthForm({ signup = false }) {
     {!auth.configured && <p role="alert" className="error">{configurationError}</p>}
     {(error || auth.error) && <p role="alert" className="error">{error || auth.error}</p>}
     <label>Email<input name="email" type="email" autoComplete="email" required disabled={pending} /></label>
-    <label>Пароль<input name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={signup ? 6 : undefined} required disabled={pending} /></label>
-    {signup && <label>Повторите пароль<input name="confirm" type="password" autoComplete="new-password" minLength={6} required disabled={pending} /></label>}
+    <label>Пароль<input name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={signup ? 8 : undefined} pattern={signup ? "(?=.*[0-9])(?=.*[^A-Za-zА-Яа-яЁё0-9\\s]).{8,}" : undefined} required disabled={pending} /></label>
+    {signup && <small>Минимум 8 символов, включая цифру и спецсимвол.</small>}
+    {signup && <label>Повторите пароль<input name="confirm" type="password" autoComplete="new-password" minLength={8} required disabled={pending} /></label>}
     <button disabled={disabled}>{pending ? "Подождите..." : signup ? "Зарегистрироваться" : "Войти"}</button>
     <button type="button" className="secondary" disabled={disabled} onClick={() => execute(auth.loginWithGoogle)}>Войти через Google</button>
     <Link to={signup ? "/login" : "/signup"} state={location.state}>{signup ? "Уже есть аккаунт? Войти" : "Создать аккаунт"}</Link>

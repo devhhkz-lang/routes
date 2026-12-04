@@ -16,43 +16,6 @@ export const selectCatalogItems = createSelector(
   }
 );
 
-const sortItems = {
-  "price-asc": (a, b) => a.price - b.price,
-  "price-desc": (a, b) => b.price - a.price,
-  "rating-desc": (a, b) => b.rating - a.rating,
-};
-const PER_PAGE = 12;
-
-export const selectCatalogPage = createSelector(
-  [selectCatalogItems, (_, search) => search],
-  (all, search) => {
-    const params = new URLSearchParams(search);
-    const query = (params.get("q") ?? "").toLowerCase();
-    const category = params.get("category");
-    const stock = params.get("stock");
-    const sort = params.get("sort") ?? "";
-    const requestedPage = Number(params.get("page"));
-    const items = all.filter((item) =>
-      item.title.toLowerCase().includes(query) &&
-      (!category || item.category === category) &&
-      (!stock || item.availabilityStatus === stock)
-    );
-    if (Object.hasOwn(sortItems, sort)) items.sort(sortItems[sort]);
-    const pages = Math.ceil(items.length / PER_PAGE);
-    const page = Number.isInteger(requestedPage)
-      ? Math.max(1, Math.min(requestedPage, pages || 1))
-      : 1;
-    return {
-      total: items.length,
-      visible: items.slice((page - 1) * PER_PAGE, page * PER_PAGE),
-      page,
-      pages,
-      categories: [...new Set(all.map((item) => item.category))],
-      stockOptions: [...new Set(all.map((item) => item.availabilityStatus))],
-    };
-  }
-);
-
 function countBy(items, key) {
   const counts = new Map();
   items.forEach((item) => counts.set(item[key], (counts.get(item[key]) ?? 0) + 1));

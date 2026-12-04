@@ -1,3 +1,4 @@
+import catalog from './api/catalog.js'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -5,6 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'catalog-api',
+      configureServer(server) { server.middlewares.use('/api/catalog', catalog) },
+      configurePreviewServer(server) { server.middlewares.use('/api/catalog', catalog) },
+    },
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',

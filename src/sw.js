@@ -47,7 +47,7 @@ const markFromCache = {
 
 registerRoute(
   ({ url, request }) =>
-    url.origin === API_ORIGIN &&
+    (url.origin === API_ORIGIN || (url.origin === self.location.origin && url.pathname === '/api/catalog')) &&
     request.method === 'GET' &&
     !request.headers.has('Authorization') &&   // приватные данные не кэшируем
     !url.pathname.includes('/auth'),

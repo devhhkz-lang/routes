@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useItems } from "../hooks/useItems";
+import { useCatalogPage, useDebounce } from "../hooks/useCatalogPage";
 import { useOnline } from "../hooks/useOnline";
 import Card from "../components/Card";
 import Status from "../components/Status";
 import CachedBanner from "../components/CachedBanner";
 
 import ItemEditor from "../components/ItemEditor";
-import { selectCatalogPage } from "../store/catalogSelectors";
+
 
 function Select({ value, onChange, options, label }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{label}</option>
       {options.map((o) => <option key={o}>{o}</option>)}
     </select>
@@ -21,10 +21,11 @@ function Select({ value, onChange, options, label }) {
 
 export default function Items() {
   const [params, setParams] = useSearchParams();
-  const { data, error, loading, fromCache, refetch } = useItems();
+
   const online = useOnline();
   const location = useLocation();
   const navigate = useNavigate();
+  const { data, error, loading, fromCache, refetch } = useCatalogPage(location.search);
   const [adding, setAdding] = useState(false);
 
   // Значения берём из URL
@@ -35,21 +36,16 @@ export default function Items() {
   const category = params.get("category") || "";
   const stock = params.get("stock") || "";
   const sort = params.get("sort") || "";
-  const { total, visible, page, pages, categories, stockOptions } = useSelector(
-    (state) => selectCatalogPage(state, location.search)
-  );
-
+  const { total, visible = [], page, pages, categories = [], brands = [], stockOptions = [] } = data || {};
+  const settled = useDebounce(draft);
   useEffect(() => {
-    if (search === q) return;
-    const timer = window.setTimeout(() => {
-      const next = new URLSearchParams(params);
-      if (search) next.set("q", search);
-      else next.delete("q");
-      next.delete("page");
-      setParams(next);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search, q, params, setParams]);
+    if (settled.source !== q || settled.value === q) return;
+    const next = new URLSearchParams(params);
+    if (settled.value) next.set("q", settled.value);
+    else next.delete("q");
+    next.delete("page");
+    setParams(next);
+  }, [settled, q, params, setParams]);
 
   // Нет сети и данных нет вообще (ни свежих, ни из кэша): страница /offline
   if (error && !data && !online) {
@@ -91,7 +87,11 @@ export default function Items() {
           options={categories} />
         <Select label="Любое наличие" value={stock} onChange={(v) => update("stock", v)}
           options={stockOptions} />
-        <select value={sort} onChange={(e) => update("sort", e.target.value)}>
+        <Select label="Все бренды" value={params.get("brand") || ""} onChange={v => update("brand", v)} options={brands} />
+        <label>Цена до<input type="number" min="0" value={params.get("maxPrice") || ""} onChange={e => update("maxPrice", e.target.value)} /></label>
+        <Select label="Минимальный рейтинг" value={params.get("minRating") || ""} onChange={v => update("minRating", v)} options={[1,2,3,4,5]} />
+        <label>Товаров на странице<select value={params.get("size") || "12"} onChange={e => update("size", e.target.value)}>{[12,24,48].map(n => <option key={n}>{n}</option>)}</select></label>
+        <select aria-label="Сортировка" value={sort} onChange={(e) => update("sort", e.target.value)}>
           <option value="">Без сортировки</option>
           <option value="price-asc">Цена ↑</option>
           <option value="price-desc">Цена ↓</option>
